@@ -25,7 +25,17 @@ def _importable(name: str) -> bool:
 
 @functools.lru_cache(maxsize=None)
 def name() -> str:
-    """'reforge', 'neo' or 'forge' (for messages and tests; logic uses features)."""
+    """'reforge', 'neo' or 'forge' (for messages and tests; logic uses features).
+
+    reForge since its ComfyUI backend (Dec 2026, Gradio 6) vendors ComfyUI as
+    `comfy/` and only keeps `ldm_patched` as a deprecated import alias that logs
+    a warning for third-party extensions. Look for `comfy` first so the new
+    reForge never touches the alias, then `ldm_patched` for older reForge.
+    Neo puts its own `comfy` (LoRA helpers only, no k_diffusion) on sys.path,
+    so `comfy.k_diffusion` is what tells reForge apart.
+    """
+    if _importable("comfy.k_diffusion.sampling") and _importable("comfy.model_sampling"):
+        return "reforge"
     if _importable("ldm_patched.modules.model_sampling"):
         return "reforge"
     if _importable("modules_forge.packages.k_diffusion.sampling"):
@@ -70,7 +80,11 @@ def is_flow_model(model) -> bool:
 
 def _hijacked_torch():
     """The seeded TorchHijack installed on the host k-diffusion module, else plain torch."""
-    for mod_name in ("ldm_patched.k_diffusion.sampling", "k_diffusion.sampling",
+    # reForge (comfy backend) hijacks comfy.k_diffusion.sampling and
+    # k_diff.k_diffusion.sampling; older reForge ldm_patched.k_diffusion.sampling;
+    # Forge k_diffusion.sampling; Neo modules_forge.packages.k_diffusion.sampling.
+    for mod_name in ("comfy.k_diffusion.sampling", "k_diff.k_diffusion.sampling",
+                     "ldm_patched.k_diffusion.sampling", "k_diffusion.sampling",
                      "modules_forge.packages.k_diffusion.sampling"):
         mod = sys.modules.get(mod_name)
         t = getattr(mod, "torch", None) if mod is not None else None
