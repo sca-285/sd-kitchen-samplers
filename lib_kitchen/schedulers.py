@@ -29,6 +29,7 @@ DEFAULTS = {
     "laplace_beta": 0.5,
     "ays_custom_sigmas": "[14.615, 6.315, 3.771, 2.181, 1.342, 0.862, 0.555, 0.380, 0.234, 0.113, 0.029]",
     "karras_dynamic_rho": 7.0,
+    "optimal_steps_model": "FLUX",
 }
 
 
@@ -359,6 +360,42 @@ def linear_log(
     return torch.tensor(sigs)
 
 
+# Optimal Steps (OSS, https://github.com/bebebe666/OptimalSteps), tables as in ComfyUI's
+# comfy_extras/nodes_optimalsteps.py. They are absolute flow-matching sigmas found for
+# each model at its usual shift, so they ignore sigma_min / sigma_max and any shift setting.
+OPTIMAL_STEPS_LEVELS = {
+    "FLUX": [0.9968, 0.9886, 0.9819, 0.975, 0.966, 0.9471, 0.9158, 0.8287, 0.5512, 0.2808, 0.001],
+    "Wan": [1.0, 0.997, 0.995, 0.993, 0.991, 0.989, 0.987, 0.985, 0.98, 0.975, 0.973, 0.968, 0.96, 0.946, 0.927,
+            0.902, 0.864, 0.776, 0.539, 0.208, 0.001],
+    "Chroma": [0.992, 0.99, 0.988, 0.985, 0.982, 0.978, 0.973, 0.968, 0.961, 0.953, 0.943, 0.931, 0.917, 0.9,
+               0.881, 0.858, 0.832, 0.802, 0.769, 0.731, 0.69, 0.646, 0.599, 0.55, 0.501, 0.451, 0.402, 0.355,
+               0.311, 0.27, 0.232, 0.199, 0.169, 0.143, 0.12, 0.101, 0.084, 0.07, 0.058, 0.048, 0.001],
+}
+_oss_warned = set()
+
+
+def optimal_steps(n, sigma_min, sigma_max, device="cpu"):
+    """n sigmas from the chosen model's Optimal Steps table, then 0. Flow models only."""
+    if sigma_max > 1.5:
+        # SD 1.x / SDXL (sigma_max about 14.6): the tables mean nothing there. Karras, rho 7.
+        if "sd" not in _oss_warned:
+            _oss_warned.add("sd")
+            print("[Kitchen Samplers] Optimal Steps has tables only for flow models (Flux, Chroma, Wan); "
+                  "using Karras for this model.")
+        ramp = torch.linspace(0, 1, n, device=device)
+        lo, hi = sigma_min ** (1 / 7), sigma_max ** (1 / 7)
+        sigmas = (hi + ramp * (lo - hi)) ** 7
+        return torch.cat([sigmas, sigmas.new_zeros([1])])
+
+    model = str(_opt("optimal_steps_model"))
+    levels = OPTIMAL_STEPS_LEVELS.get(model) or OPTIMAL_STEPS_LEVELS["FLUX"]
+    sigmas = np.array(levels, dtype=np.float64)
+    if n + 1 != len(sigmas):
+        sigmas = _loglinear_interp(sigmas, n + 1)
+    sigmas[-1] = 0.0
+    return torch.FloatTensor(sigmas).to(device)
+
+
 # (name, label, function, need_inner_model, aliases, options it reads)
 SCHEDULERS = [
     ("sinusoidal_sf", "Sinusoidal SF", get_sigmas_sinusoidal_sf, False, [], ["sinusoidal_sf_factor"]),
@@ -377,4 +414,5 @@ SCHEDULERS = [
     ("bong_tangent", "Bong Tangent", bong_tangent_scheduler, False, [], []),
     ("beta_57", "Beta 57", beta_57, True, ["Beta57", "beta57"], []),
     ("linear_log", "Linear Log", linear_log, True, [], []),
+    ("optimal_steps", "Optimal Steps", optimal_steps, False, ["OSS", "OptimalSteps"], ["optimal_steps_model"]),
 ]

@@ -52,6 +52,8 @@ SPECS = {
     "laplace_mu": (0.0, "Laplace scheduler - mu", _S, (-1.0, 1.0, 0.1), "Laplace scheduler mu"),
     "laplace_beta": (0.5, "Laplace scheduler - beta", _S, (0.1, 2.0, 0.1), "Laplace scheduler beta"),
     "karras_dynamic_rho": (7.0, "Karras Dynamic scheduler - base rho", _S, (1.0, 20.0, 0.1), "Karras Dynamic scheduler base rho"),
+    "optimal_steps_model": ("FLUX", "Optimal Steps scheduler - table (flow models only)", "dropdown",
+                            ("FLUX", "Chroma", "Wan"), "Optimal Steps model"),
     "ays_custom_sigmas": ("[14.615, 6.315, 3.771, 2.181, 1.342, 0.862, 0.555, 0.380, 0.234, 0.113, 0.029]",
                           "Align Your Steps Custom - sigma values", "text", (), "AYS Custom sigmas"),
 }

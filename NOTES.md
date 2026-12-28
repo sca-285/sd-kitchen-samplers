@@ -75,10 +75,21 @@ Every sampler here runs on flow models on all three WebUIs. The tests check fini
 
 | | Forge | reForge | Neo |
 |---|---|---|---|
-| samplers added / already present | 84 / 6 | 62 / 28 | 84 / 6 |
-| schedule types added | 13 | 4 | 14 |
-| settings added | 34 | 5 | 41 |
+| samplers added / already present | 86 / 6 | 62 / 30 | 86 / 6 |
+| schedule types added | 14 | 5 | 15 |
+| settings added | 35 | 6 | 42 |
 | `test_in_host` | 34 pass | 34 pass | 34 pass |
 | `test_sampling_in_host` | 198 pass | 151 pass | 198 pass |
 
+The test counts are from before the December 2026 additions (section 7), which were checked separately.
+
 reForge has fewer sampling checks because 28 of the entries are its own samplers, which are not re-tested.
+
+## 7. Added in December 2026
+
+Measured on a CPU toy problem (Gaussian data, where the exact ODE solution is known), not in a WebUI.
+
+- **AB3** (ComfyUI): error against the exact solution falls from 0.33 to 0.10 to 0.020 at 6, 10 and 20 Karras steps on SD-style sigmas, so it behaves as a high-order method. The first step makes one extra model call, counted in total steps.
+- **CFG++ UD10 AB** (ComfyUI `3ac5d79`, Aug 2026): with uncond equal to cond it solves the same ODE as Euler CFG++. On flow sigmas at 10 Optimal Steps it lands 0.029 from the exact solution, against 0.51 for Euler CFG++. On SD sigmas the two are close (0.24 and 0.25 at 10 steps). ComfyUI tuned it for base Anima at CFG 2.0, and nobody has published SDXL or Flux settings for it yet.
+- **Optimal Steps** gives the 10-step FLUX table unchanged (last entry 0) and log-linear interpolation for other step counts, as ComfyUI does. Its tables are for flow models. On SD sigmas it falls back to Karras.
+- On reForge, AB3 and CFG++ UD10 AB resolve to reForge's own entries. Optimal Steps is added on all three WebUIs. On reForge, Flux and the other native families list only ComfyUI's own schedule types, so it shows there for SD 1.x, SD 2 and SDXL only, where it falls back to Karras. Use it with Flux on Forge or Neo.

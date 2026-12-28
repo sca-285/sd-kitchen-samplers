@@ -12,7 +12,7 @@ from typing import Callable
 from lib_kitchen.canon import from_neo as N
 from lib_kitchen.canon import from_reforge as R
 from lib_kitchen.canon import smea as SMEA
-from lib_kitchen.extra import (adaptive_progressive, euler_max, euler_multipass, euler_smea,
+from lib_kitchen.extra import (adaptive_progressive, comfy_recent, euler_max, euler_multipass, euler_smea,
                                euler_smea_dy_negative, heun_ancestral, langevin_euler,
                                sa_solver_stable, ssprk3)
 from lib_kitchen.res4lyf.table import RES4LYF_SAMPLERS, STARTUP_CALLS
@@ -134,6 +134,15 @@ EXTRA = [
           {"scheduler": "karras"}, source="Extra Samplers (kabachuha, eddyhhlure1Eddy)"),
 ]
 
+# ---------------------------------------------------------------- ComfyUI 2026 additions (reForge has them too)
+
+COMFY_RECENT = [
+    # The first step evaluates a midpoint: one extra model call.
+    Entry("AB3", comfy_recent.sample_ab3, ["ab3", "k_ab3"], {"extra_calls": 1}, source="ComfyUI / reForge"),
+    Entry("CFG++ UD10 AB", comfy_recent.sample_cfgpp_ud10_ab, ["cfgpp_ud10_ab", "k_cfgpp_ud10_ab"],
+          source="ComfyUI / reForge"),
+]
+
 # ---------------------------------------------------------------- RES4LYF
 # res_2m ODE == Res Multistep; res_2s_stable ODE == EXP Heun 2 x0. Noisy res_2m is not Res Multistep Ancestral.
 SAME_AS_WEBUI = {
@@ -155,7 +164,7 @@ for label, func, aliases, calls in RES4LYF_SAMPLERS:
     RES4LYF.append(Entry(label, func, extra, options, cost=calls, source="RES4LYF (ClownsharkBatwing), rewritten"))
 
 
-ALL = [*WEBUI, *EXTRA, *RES4LYF]
+ALL = [*WEBUI, *EXTRA, *COMFY_RECENT, *RES4LYF]
 
 for _e in ALL:
     _e.extra_params = _extra_params(_e.func)
