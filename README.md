@@ -14,6 +14,8 @@ There is no panel on txt2img or img2img. Pick a sampler or schedule type in the 
 
 This is not a replacement for [MisterChief95's Extra Samplers](https://github.com/MisterChief95/sd-forge-extra-samplers), and it is not affiliated with that project. Extra Samplers' unique algorithms are included here, with credit, so one extension can cover Forge, reForge and Neo. Do not enable both: they register the same samplers. See [NOTICE.md](NOTICE.md) for sources and licenses.
 
+<img src="docs/dropdowns.webp" width="480" alt="The Sampling Method and Schedule Type lists on Forge Neo, with the added entries">
+
 ## What each WebUI gets
 
 | | Forge | reForge | Neo |
