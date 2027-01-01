@@ -20,6 +20,7 @@ It is built almost entirely from other people's work. This file is the attributi
 | RES4LYF samplers | `lib_kitchen/res4lyf/*.py` | compact rewrite of the exponential integrators and tableaux in [ClownsharkBatwing / RES4LYF](https://github.com/ClownsharkBatwing/RES4LYF) | AGPL-3.0; see note below |
 | Schedule types | `lib_kitchen/schedulers.py` | reForge (Sinusoidal SF, Invcosinusoidal SF, React Cosinusoidal DynSF, Align Your Steps Custom/11/32/GITS, Cosine, Cosine-exponential Blend, Phi, Laplace, Karras Dynamic); Neo (Linear Quadratic, Bong Tangent); Extra Samplers (Beta 57, Linear Log); Optimal Steps tables from [bebebe666 / OptimalSteps](https://github.com/bebebe666/OptimalSteps) as shipped in ComfyUI | AGPL-3.0 / GPL-3.0 |
 | Align Your Steps sigma tables | `lib_kitchen/schedulers.py` | [NVIDIA Research, Align Your Steps](https://research.nvidia.com/labs/toronto-ai/AlignYourSteps/) | as published |
+| DDPM on flow models | `lib_kitchen/extra/ddpm.py` | this extension; SD / SDXL path is reForge's DDPM | AGPL-3.0 |
 | Compatibility layer, registration, settings | `lib_kitchen/host.py`, `register.py`, `settings.py`, `params.py`, `catalogue.py`, `scripts/`, `tools/` | this extension | AGPL-3.0 |
 
 ## Licenses

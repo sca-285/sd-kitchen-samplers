@@ -12,7 +12,7 @@ from typing import Callable
 from lib_kitchen.canon import from_neo as N
 from lib_kitchen.canon import from_reforge as R
 from lib_kitchen.canon import smea as SMEA
-from lib_kitchen.extra import (adaptive_progressive, comfy_recent, euler_max, euler_multipass, euler_smea,
+from lib_kitchen.extra import (adaptive_progressive, comfy_recent, ddpm, euler_max, euler_multipass, euler_smea,
                                euler_smea_dy_negative, heun_ancestral, langevin_euler,
                                sa_solver_stable, ssprk3)
 from lib_kitchen.res4lyf.table import RES4LYF_SAMPLERS, STARTUP_CALLS
@@ -50,7 +50,8 @@ WEBUI = [
     Entry("IPNDM_V", R.sample_ipndm_v, ["iPNDM_v", "IPNDM V", "ipndm_v", "k_ipndm_v"], source="reForge / Forge"),
     Entry("HeunPP2", R.sample_heunpp2, ["Heun++ 2", "heunpp2", "k_heunpp2"], {"stages": 3}, cost=3,
           source="reForge / Forge"),
-    Entry("DDPM", R.sample_ddpm, ["ddpm", "k_ddpm"], dict(BROWNIAN), source="reForge / Forge"),
+    # reForge's DDPM on SD / SDXL; its own flow-model step on Flux and other flow models.
+    Entry("DDPM", ddpm.sample_ddpm, ["ddpm", "k_ddpm"], dict(BROWNIAN), source="reForge / Forge (+ flow fix)"),
 
     Entry("Res Multistep", N.sample_res_multistep, ["RES Multistep", "res_multistep", "k_res_multistep"],
           source="Neo / reForge"),

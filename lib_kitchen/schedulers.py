@@ -30,6 +30,7 @@ DEFAULTS = {
     "ays_custom_sigmas": "[14.615, 6.315, 3.771, 2.181, 1.342, 0.862, 0.555, 0.380, 0.234, 0.113, 0.029]",
     "karras_dynamic_rho": 7.0,
     "optimal_steps_model": "FLUX",
+    "flow_shift": 0.0,
 }
 
 
@@ -377,15 +378,8 @@ _oss_warned = set()
 def optimal_steps(n, sigma_min, sigma_max, device="cpu"):
     """n sigmas from the chosen model's Optimal Steps table, then 0. Flow models only."""
     if sigma_max > 1.5:
-        # SD 1.x / SDXL (sigma_max about 14.6): the tables mean nothing there. Karras, rho 7.
-        if "sd" not in _oss_warned:
-            _oss_warned.add("sd")
-            print("[Kitchen Samplers] Optimal Steps has tables only for flow models (Flux, Chroma, Wan); "
-                  "using Karras for this model.")
-        ramp = torch.linspace(0, 1, n, device=device)
-        lo, hi = sigma_min ** (1 / 7), sigma_max ** (1 / 7)
-        sigmas = (hi + ramp * (lo - hi)) ** 7
-        return torch.cat([sigmas, sigmas.new_zeros([1])])
+        # SD 1.x / SDXL (sigma_max about 14.6): the tables mean nothing there.
+        return _karras_fallback(n, sigma_min, sigma_max, device, "Optimal Steps")
 
     model = str(_opt("optimal_steps_model"))
     levels = OPTIMAL_STEPS_LEVELS.get(model) or OPTIMAL_STEPS_LEVELS["FLUX"]
@@ -394,6 +388,51 @@ def optimal_steps(n, sigma_min, sigma_max, device="cpu"):
         sigmas = _loglinear_interp(sigmas, n + 1)
     sigmas[-1] = 0.0
     return torch.FloatTensor(sigmas).to(device)
+
+
+def _karras_fallback(n, sigma_min, sigma_max, device, name):
+    if name not in _oss_warned:
+        _oss_warned.add(name)
+        print(f"[Kitchen Samplers] {name} is for flow models (Flux, Chroma, Wan...); using Karras for this model.")
+    ramp = torch.linspace(0, 1, n, device=device)
+    lo, hi = sigma_min ** (1 / 7), sigma_max ** (1 / 7)
+    sigmas = (hi + ramp * (lo - hi)) ** 7
+    return torch.cat([sigmas, sigmas.new_zeros([1])])
+
+
+def model_flow_shift(inner_model) -> float:
+    """The shift of a flow model, read back from its own sigma table.
+
+    Flow models list sigma(t) = s*t / (1 + (s-1)*t) for evenly spaced t. Flux's exponential
+    shift with mu is the same curve with s = e^mu. So sigma at t = 1/2 gives s = sigma / (1 - sigma)
+    whatever the WebUI calls the parameter (Forge `mu`, Neo and reForge `shift`).
+    """
+    table = getattr(inner_model, "sigmas", None)
+    if table is None or len(table) < 3:
+        return 1.0
+    table = table.detach().float().cpu()
+    if float(table[0]) > float(table[-1]):
+        table = table.flip(0)
+    mid = float(table[(len(table) - 1) // 2])
+    if not 0.0 < mid < 1.0:
+        return 1.0
+    return mid / (1.0 - mid)
+
+
+def flow_shift(n, sigma_min, sigma_max, inner_model=None, device="cpu"):
+    """Flow-matching schedule: t evenly spaced from 1, shifted by s, then 0. No diffusers.
+
+    Shift 0 in Settings uses the model's own shift, which makes it the model's own
+    schedule (as Simple gives on Neo). Any other value replaces it.
+    """
+    if sigma_max > 1.5:
+        return _karras_fallback(n, sigma_min, sigma_max, device, "Flow Shift")
+    shift = float(_opt("flow_shift") or 0.0)
+    if shift <= 0.0:
+        shift = model_flow_shift(inner_model)
+    t = torch.linspace(1.0, 0.0, n + 1, device=device)[:-1]
+    sigmas = shift * t / (1 + (shift - 1) * t)
+    return torch.cat([sigmas, sigmas.new_zeros([1])]).float()
 
 
 # (name, label, function, need_inner_model, aliases, options it reads)
@@ -415,4 +454,5 @@ SCHEDULERS = [
     ("beta_57", "Beta 57", beta_57, True, ["Beta57", "beta57"], []),
     ("linear_log", "Linear Log", linear_log, True, [], []),
     ("optimal_steps", "Optimal Steps", optimal_steps, False, ["OSS", "OptimalSteps"], ["optimal_steps_model"]),
+    ("flow_shift", "Flow Shift", flow_shift, True, [], ["flow_shift"]),
 ]

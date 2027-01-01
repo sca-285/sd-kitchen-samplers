@@ -22,10 +22,10 @@ This is not a replacement for [MisterChief95's Extra Samplers](https://github.co
 |---|---|---|---|
 | Samplers added | 86 | 62 | 86 |
 | Already in the WebUI, kept as its own | 6 | 30 | 6 |
-| Schedule types added | 14 | 5 | 15 |
-| Settings added (only what this WebUI lacks) | 35 | 6 | 42 |
+| Schedule types added | 15 | 6 | 16 |
+| Settings added (only what this WebUI lacks) | 36 | 7 | 43 |
 
-Every WebUI ends up with all 92 sampler entries and 30–32 schedule types, Automatic included. Neo also keeps its flow-only FlowMatch and Flux2.
+Every WebUI ends up with all 92 sampler entries and 31–33 schedule types, Automatic included. Neo also keeps its flow-only FlowMatch and Flux2.
 
 ### Samplers
 
@@ -57,8 +57,11 @@ Every WebUI ends up with all 92 sampler entries and 30–32 schedule types, Auto
 | Beta 57 | — | added | added | added |
 | Linear Log | — | added | added | added |
 | Optimal Steps | `optimal_steps_model` | added | added | added |
+| Flow Shift | `flow_shift` | added | added | added |
 
 **Optimal Steps** uses the sigma tables of [OptimalSteps](https://github.com/bebebe666/OptimalSteps), as in ComfyUI's OptimalStepsScheduler node, for Flux, Chroma or Wan (pick the table in Settings). They are fixed flow-matching sigmas, so the model's shift setting does not change them. On SD 1.x and SDXL there is no table, and it falls back to Karras with a note in the console.
+
+**Flow Shift** is a flow-matching schedule written in plain torch, without diffusers: evenly spaced t from 1, shifted by `s·t / (1 + (s−1)·t)`, then 0. With the setting at 0 it reads the shift back from the model's own sigma table, which makes it the model's own schedule (Flux about 3.16, as Simple gives on Neo). Any other value replaces the shift: higher keeps more steps at high noise. Neo's FlowMatchEulerDiscrete, by comparison, applies Flux's 1.15 as a linear shift, while Flux uses it as the mu of an exponential shift (about 3.16 as a linear shift), so it leaves high noise much sooner. On SD 1.x and SDXL Flow Shift falls back to Karras.
 
 **AB3 and CFG++ UD10 AB.** AB3 is third-order Adams-Bashforth, one model call per step plus one on the first step. CFG++ UD10 AB is a CFG++ Euler with Adams-Bashforth history, made for base Anima at CFG 2. Use low CFG with it, as with the other CFG++ samplers. At CFG 1 on Flux dev it has nothing to work with, since CFG++ needs the negative prediction.
 
@@ -97,6 +100,10 @@ Each fix below is covered by a test. [NOTES.md](NOTES.md) has the measurements.
 
 - Its own samplers (DEIS, SEEDS, Gradient Estimation, …) silently switched **any schedule type not in their hard-coded table** to Normal. Beta 57, Linear Log, Bong Tangent and Linear Quadratic now work with them.
 - **Sinusoidal SF, Invcosinusoidal SF and React Cosinusoidal DynSF** returned one sigma short with no final 0, unlike reForge's other copy of the same functions. They now end on 0, so you get the step count you asked for. Without the final 0, DEIS and DDPM produced NaN.
+
+### DDPM on flow models
+
+DDPM (copied from reForge) assumed SD-style noise, `x = x0 + sigma * noise`. On Flux and other flow models, where `x = (1 - sigma) * x0 + sigma * noise`, every step aimed at the wrong noise level and the colours blew out, with FlowMatchEulerDiscrete and any other schedule type. On flow models DDPM now takes the step for that noise model. On SD 1.x and SDXL it is unchanged, bit for bit. On reForge the entry is reForge's own DDPM, which is not changed.
 
 ### Align Your Steps 11 / 32 / GITS
 
