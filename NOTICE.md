@@ -21,6 +21,7 @@ It is built almost entirely from other people's work. This file is the attributi
 | Schedule types | `lib_kitchen/schedulers.py` | reForge (Sinusoidal SF, Invcosinusoidal SF, React Cosinusoidal DynSF, Align Your Steps Custom/11/32/GITS, Cosine, Cosine-exponential Blend, Phi, Laplace, Karras Dynamic); Neo (Linear Quadratic, Bong Tangent); Extra Samplers (Beta 57, Linear Log); Optimal Steps tables from [bebebe666 / OptimalSteps](https://github.com/bebebe666/OptimalSteps) as shipped in ComfyUI | AGPL-3.0 / GPL-3.0 |
 | Align Your Steps sigma tables | `lib_kitchen/schedulers.py` | [NVIDIA Research, Align Your Steps](https://research.nvidia.com/labs/toronto-ai/AlignYourSteps/) | as published |
 | DDPM on flow models | `lib_kitchen/extra/ddpm.py` | this extension; SD / SDXL path is reForge's DDPM | AGPL-3.0 |
+| DEIS 2M/3M/4M, Forward-Value, Euler a Colored, Kohaku LoNyu Yog (+) | `lib_kitchen/extra/deis_multistep.py`, `forward_value.py`, `colored_noise.py`, `kohaku.py` | this extension, after RES4LYF's deis_Nm (method), arXiv 2512.24927, arXiv 2605.30332, and Kohaku LoNyu Yog from Neo / reForge | AGPL-3.0 |
 | Compatibility layer, registration, settings | `lib_kitchen/host.py`, `register.py`, `settings.py`, `params.py`, `catalogue.py`, `scripts/`, `tools/` | this extension | AGPL-3.0 |
 
 ## Licenses

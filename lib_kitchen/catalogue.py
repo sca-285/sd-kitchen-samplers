@@ -12,7 +12,8 @@ from typing import Callable
 from lib_kitchen.canon import from_neo as N
 from lib_kitchen.canon import from_reforge as R
 from lib_kitchen.canon import smea as SMEA
-from lib_kitchen.extra import (adaptive_progressive, comfy_recent, ddpm, euler_max, euler_multipass, euler_smea,
+from lib_kitchen.extra import (adaptive_progressive, colored_noise, comfy_recent, ddpm, deis_multistep,
+                               euler_max, forward_value, kohaku, euler_multipass, euler_smea,
                                euler_smea_dy_negative, heun_ancestral, langevin_euler,
                                sa_solver_stable, ssprk3)
 from lib_kitchen.res4lyf.table import RES4LYF_SAMPLERS, STARTUP_CALLS
@@ -144,6 +145,27 @@ COMFY_RECENT = [
           source="ComfyUI / reForge"),
 ]
 
+# ---------------------------------------------------------------- Added January 2027
+
+NEW_2027 = [
+    # RES4LYF's deis_Nm: rhoab DEIS with a Ralston start-up (N steps of N model calls).
+    Entry("DEIS 2M", deis_multistep.sample_deis_2m, ["deis_2m", "RES4LYF deis_2m"],
+          {"extra_calls": deis_multistep.startup_calls(2)}, source="RES4LYF (method), DEIS rhoab"),
+    Entry("DEIS 3M", deis_multistep.sample_deis_3m, ["deis_3m", "RES4LYF deis_3m"],
+          {"extra_calls": deis_multistep.startup_calls(3)}, source="RES4LYF (method), DEIS rhoab"),
+    Entry("DEIS 4M", deis_multistep.sample_deis_4m, ["deis_4m", "RES4LYF deis_4m"],
+          {"extra_calls": deis_multistep.startup_calls(4)}, source="RES4LYF (method), DEIS rhoab"),
+    Entry("Forward-Value", forward_value.sample_forward_value, ["forward_value", "fv_euler"],
+          source="arXiv 2512.24927"),
+    Entry("Euler a Colored", colored_noise.sample_euler_a_colored, ["euler_a_colored", "euler_ancestral_colored"],
+          {"uses_ensd": True}, source="after arXiv 2605.30332"),
+    # Neo and reForge list their own; this fills Forge. Same code, same image.
+    Entry("Kohaku LoNyu Yog", kohaku.sample_kohaku_lonyu_yog, ["Kohaku_LoNyu_Yog", "kohaku_lonyu_yog"],
+          {"calls": "kohaku"}, source="Neo / reForge"),
+    Entry("Kohaku LoNyu Yog+", kohaku.sample_kohaku_lonyu_yog_plus, ["kohaku_lonyu_yog_plus"],
+          {"calls": "kohaku+"}, source="Neo / reForge, adjustable"),
+]
+
 # ---------------------------------------------------------------- RES4LYF
 # res_2m ODE == Res Multistep; res_2s_stable ODE == EXP Heun 2 x0. Noisy res_2m is not Res Multistep Ancestral.
 SAME_AS_WEBUI = {
@@ -165,7 +187,7 @@ for label, func, aliases, calls in RES4LYF_SAMPLERS:
     RES4LYF.append(Entry(label, func, extra, options, cost=calls, source="RES4LYF (ClownsharkBatwing), rewritten"))
 
 
-ALL = [*WEBUI, *EXTRA, *COMFY_RECENT, *RES4LYF]
+ALL = [*WEBUI, *EXTRA, *COMFY_RECENT, *NEW_2027, *RES4LYF]
 
 for _e in ALL:
     _e.extra_params = _extra_params(_e.func)

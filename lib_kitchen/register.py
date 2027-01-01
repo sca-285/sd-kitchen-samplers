@@ -33,11 +33,17 @@ def _sampler_data_class(options: dict):
     """SamplerData, or a subclass whose total_steps counts every model call (multi-stage / start-up)."""
     from modules import sd_samplers_common
 
-    if int(options.get("stages", 1)) < 3 and not options.get("extra_calls"):
+    if int(options.get("stages", 1)) < 3 and not options.get("extra_calls") and not options.get("calls"):
         return sd_samplers_common.SamplerData
 
     class StagedSamplerData(sd_samplers_common.SamplerData):
         def total_steps(self, steps):
+            calls = self.options.get("calls")
+            if calls in ("kohaku", "kohaku+"):      # three calls per step in the first part
+                from lib_kitchen.extra.kohaku import heavy_steps
+                from lib_kitchen import host
+                split = float(host.opt("kohaku_plus_split", 0.5)) if calls == "kohaku+" else 0.5
+                return steps + 2 * heavy_steps(steps, split)
             per_step = int(self.options.get("stages", 2 if self.options.get("second_order") else 1))
             return steps * per_step + int(self.options.get("extra_calls", 0))
 

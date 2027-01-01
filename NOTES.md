@@ -76,13 +76,13 @@ Every sampler here runs on flow models on all three WebUIs. The tests check fini
 
 | | Forge | reForge | Neo |
 |---|---|---|---|
-| samplers added / already present | 86 / 6 | 62 / 30 | 86 / 6 |
+| samplers added / already present | 93 / 6 | 68 / 31 | 92 / 7 |
 | schedule types added | 14 | 5 | 15 |
-| settings added | 35 | 6 | 42 |
+| settings added | 45 | 16 | 52 |
 | `test_in_host` | 34 pass | 34 pass | 34 pass |
 | `test_sampling_in_host` | 198 pass | 151 pass | 198 pass |
 
-The test counts are from before the December 2026 additions (section 7), which were checked separately.
+The test counts are from before the December 2026 and January 2027 additions (sections 7 and 8), which were checked separately.
 
 reForge has fewer sampling checks because 28 of the entries are its own samplers, which are not re-tested.
 
@@ -95,3 +95,20 @@ Measured on a CPU toy problem (Gaussian data, where the exact ODE solution is kn
 - **Optimal Steps** gives the 10-step FLUX table unchanged (last entry 0) and log-linear interpolation for other step counts, as ComfyUI does. Its tables are for flow models. On SD sigmas it falls back to Karras.
 - On reForge, AB3 and CFG++ UD10 AB resolve to reForge's own entries. Optimal Steps is added on all three WebUIs. On reForge, Flux and the other native families list only ComfyUI's own schedule types, so it shows there for SD 1.x, SD 2 and SDXL only, where it falls back to Karras. Use it with Flux on Forge or Neo.
 - **Flow Shift**: with shift 0 it reads s from the model's sigma table at t = 1/2 (s = σ/(1−σ)). On a Flux table (mu 1.15) that gives 3.158, and the schedule matches Neo's Simple to 6e-8; on an SD3-style table (shift 3) it gives 3.0 and matches exactly. For Flux, the exponential shift with mu equals the linear shift with s = e^mu, so one formula covers both. Neo's FlowMatchEulerDiscrete passes Flux's 1.15 to diffusers as a linear shift: at 8 steps it gives 1.0, 0.89, 0.78, 0.66, 0.54, 0.41, 0.28, 0.14 against Flux's own 1.0, 0.96, 0.91, 0.84, 0.76, 0.66, 0.51, 0.31.
+
+## 8. Added in January 2027
+
+Same CPU toy problem as section 7 (Gaussian data, exact ODE solution known). Error against the exact solution / model calls, at 6, 10 and 20 steps:
+
+| | SD sigmas (Karras) | flow sigmas (FlowMatch, shift 3) |
+|---|---|---|
+| WebUI DEIS (tab, order 3) | 0.240/6, 0.078/10, 0.015/20 | 0.677/6, 0.317/10, 0.079/20 |
+| DEIS 2M | 0.410/8, 0.182/12, 0.054/22 | 0.705/8, 0.362/12, 0.108/22 |
+| DEIS 3M | 0.310/12, 0.135/16, 0.027/26 | 0.682/12, 0.323/16, 0.081/26 |
+| DEIS 4M | 0.000/18, 0.108/22, 0.017/32 | 0.672/18, 0.309/22, 0.080/32 |
+| Forward-Value | 0.366/6, **0.038/10**, 0.081/20 | 0.733/6, 0.402/10, 0.120/20 |
+
+- DEIS 2M/3M/4M: the rhoab weights match the Adams-Bashforth integral in sigma (checked against ComfyUI's `linear_multistep_coeff`). The WebUI copy of DEIS offsets the rhoab order by one, so its `deis_mode` stays on "tab". Model calls match total steps exactly.
+- Forward-Value makes exactly one model call per step. It was best of these at 10 SD steps and falls behind at 20, as the paper says for higher step counts.
+- Euler a Colored: with strength 0 it equals the flow DDPM step exactly. The colouring keeps the variance of white noise (1.014 → 1.010). The toy has white data, so it cannot show the effect on detail; that needs real images.
+- Kohaku LoNyu Yog and Yog+ at defaults are `torch.equal` to Neo's code on SD and flow sigmas at 9, 10 and 20 steps, including the seeded noise draws, and total steps count every model call (19, 22, 42). On flow sigmas the original drifts the mean to 1.40 (target 1.00). Flow noise alone fixes the mean (1.000) but leaves the spread too small (std 0.12, target 0.50); flow noise with late noise gives mean 1.000, std 0.39, close to Euler a.
