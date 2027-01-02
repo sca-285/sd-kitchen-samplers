@@ -51,6 +51,10 @@ SPECS = {
     "kohaku_plus_flow_noise": ("Off (original)", "Kohaku LoNyu Yog+ - flow-model noise step (Flux, Anima...)", "dropdown", ("Off (original)", "On"), "Kohaku+ flow noise"),
     "kohaku_plus_eta": (1.0, "Kohaku LoNyu Yog+ - eta", _S, (0.0, 1.0, 0.01), "Kohaku+ eta"),
     "kohaku_plus_s_noise": (1.0, "Kohaku LoNyu Yog+ - s_noise", _S, (0.0, 2.0, 0.01), "Kohaku+ s_noise"),
+    "euler_accel_switch": (0.30, "Euler Accelerator - share of steps done with Euler before switching", _S, (0.0, 1.0, 0.05), "Euler Accel switch"),
+    "euler_accel_sampler": ("ER SDE", "Euler Accelerator - second sampler", "dropdown", ("ER SDE", "DPM++ SDE", "ER SDE (sigma space)"), "Euler Accel sampler"),
+    "euler_accel_order": ("3M", "Euler Accelerator - order of the second sampler", "dropdown", ("1M", "2M", "3M"), "Euler Accel order"),
+    "ddrk_limiter_kappa": (1.0, "DDRK HC2 / HC3 - slope limiter (cap on the correction, times the first-order step)", _S, (0.1, 3.0, 0.05), "DDRK limiter"),
     # schedulers
     "sinusoidal_sf_factor": (3.5, "Sinusoidal SF scheduler - factor", _S, (0.1, 10.0, 0.1), "Sinusoidal SF scheduler factor"),
     "invcosinusoidal_sf_factor": (3.5, "Invcosinusoidal SF scheduler - factor", _S, (0.1, 10.0, 0.1), "Invcosinusoidal SF scheduler factor"),

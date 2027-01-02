@@ -76,9 +76,9 @@ Every sampler here runs on flow models on all three WebUIs. The tests check fini
 
 | | Forge | reForge | Neo |
 |---|---|---|---|
-| samplers added / already present | 93 / 6 | 68 / 31 | 92 / 7 |
-| schedule types added | 14 | 5 | 15 |
-| settings added | 45 | 16 | 52 |
+| samplers added / already present | 98 / 6 | 73 / 31 | 97 / 7 |
+| schedule types added | 15 | 6 | 16 |
+| settings added | 49 | 20 | 56 |
 | `test_in_host` | 34 pass | 34 pass | 34 pass |
 | `test_sampling_in_host` | 198 pass | 151 pass | 198 pass |
 
@@ -112,3 +112,11 @@ Same CPU toy problem as section 7 (Gaussian data, exact ODE solution known). Err
 - Forward-Value makes exactly one model call per step. It was best of these at 10 SD steps and falls behind at 20, as the paper says for higher step counts.
 - Euler a Colored: with strength 0 it equals the flow DDPM step exactly. The colouring keeps the variance of white noise (1.014 → 1.010). The toy has white data, so it cannot show the effect on detail; that needs real images.
 - Kohaku LoNyu Yog and Yog+ at defaults are `torch.equal` to Neo's code on SD and flow sigmas at 9, 10 and 20 steps, including the seeded noise draws, and total steps count every model call (19, 22, 42). On flow sigmas the original drifts the mean to 1.40 (target 1.00). Flow noise alone fixes the mean (1.000) but leaves the spread too small (std 0.12, target 0.50); flow noise with late noise gives mean 1.000, std 0.39, close to Euler a.
+
+### Ports from ComfyUI custom nodes (January 2027)
+
+Checked against the original code, run on the same toy problem:
+
+- DDRK HC2 / HC3 / HC3+ / Arc give the same latents as DDRK Omega 1.13.0's `hc2_step` / `arc_step` (largest difference 0.0) on SD and flow sigmas at 6, 10 and 20 steps, with the same model calls (HC3+ one extra). The DDRK Arc schedule is `torch.equal` to DDRK's `arc_sigmas`.
+- Error against the exact solution / calls, SD (Karras) at 6, 10, 20 steps: HC2 0.008/6, 0.121/10, 0.038/20; HC3 0.048/6, 0.040/10, 0.004/20; HC3+ 0.010/7, 0.052/11, 0.007/21. Flow (shift 3): HC2 0.705, 0.328, 0.073; HC3 0.712, 0.334, 0.069. Arc is exact on this toy (Gaussian data, where the prediction is linear in Arc's variable), so the toy cannot rank it.
+- Euler Accelerator is `torch.equal` to the node's sampler for all three second samplers and orders 1M–3M, SD and flow, with the same noise draws.

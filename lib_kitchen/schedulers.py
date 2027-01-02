@@ -435,6 +435,12 @@ def flow_shift(n, sigma_min, sigma_max, inner_model=None, device="cpu"):
     return torch.cat([sigmas, sigmas.new_zeros([1])]).float()
 
 
+def ddrk_arc(n, sigma_min, sigma_max, device="cpu"):
+    """DDRK Omega's Arc grid (MIT): equal angular distance between steps; pairs with the DDRK Arc sampler."""
+    from lib_kitchen.extra.ddrk import arc_sigmas
+    return arc_sigmas(n, sigma_min, sigma_max, device)
+
+
 # (name, label, function, need_inner_model, aliases, options it reads)
 SCHEDULERS = [
     ("sinusoidal_sf", "Sinusoidal SF", get_sigmas_sinusoidal_sf, False, [], ["sinusoidal_sf_factor"]),
@@ -455,4 +461,5 @@ SCHEDULERS = [
     ("linear_log", "Linear Log", linear_log, True, [], []),
     ("optimal_steps", "Optimal Steps", optimal_steps, False, ["OSS", "OptimalSteps"], ["optimal_steps_model"]),
     ("flow_shift", "Flow Shift", flow_shift, True, [], ["flow_shift"]),
+    ("ddrk_arc", "DDRK Arc", ddrk_arc, False, [], []),
 ]

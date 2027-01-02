@@ -12,7 +12,8 @@ from typing import Callable
 from lib_kitchen.canon import from_neo as N
 from lib_kitchen.canon import from_reforge as R
 from lib_kitchen.canon import smea as SMEA
-from lib_kitchen.extra import (adaptive_progressive, colored_noise, comfy_recent, ddpm, deis_multistep,
+from lib_kitchen.extra import (adaptive_progressive, colored_noise, comfy_recent, ddpm, ddrk, deis_multistep,
+                               euler_accelerator,
                                euler_max, forward_value, kohaku, euler_multipass, euler_smea,
                                euler_smea_dy_negative, heun_ancestral, langevin_euler,
                                sa_solver_stable, ssprk3)
@@ -164,6 +165,14 @@ NEW_2027 = [
           {"calls": "kohaku"}, source="Neo / reForge"),
     Entry("Kohaku LoNyu Yog+", kohaku.sample_kohaku_lonyu_yog_plus, ["kohaku_lonyu_yog_plus"],
           {"calls": "kohaku+"}, source="Neo / reForge, adjustable"),
+    # ComfyUI custom nodes, MIT.
+    Entry("Euler Accelerator", euler_accelerator.sample_euler_accelerator, ["euler_accelerator", "EulerAccelerator"],
+          {"uses_ensd": True}, source="AlteregoWT/euler_accelerator (MIT)"),
+    Entry("DDRK HC2", ddrk.sample_ddrk_hc2, ["ddrk_hc2"], source="DDRK Omega (MIT)"),
+    Entry("DDRK HC3", ddrk.sample_ddrk_hc3, ["ddrk_hc3"], source="DDRK Omega (MIT)"),
+    Entry("DDRK HC3+", ddrk.sample_ddrk_hc3_plus, ["ddrk_hc3_plus"], {"extra_calls": 1},
+          source="DDRK Omega (MIT), max order 3"),
+    Entry("DDRK Arc", ddrk.sample_ddrk_arc, ["ddrk_arc"], source="DDRK Omega (MIT)"),
 ]
 
 # ---------------------------------------------------------------- RES4LYF

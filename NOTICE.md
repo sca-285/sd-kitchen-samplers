@@ -22,6 +22,8 @@ It is built almost entirely from other people's work. This file is the attributi
 | Align Your Steps sigma tables | `lib_kitchen/schedulers.py` | [NVIDIA Research, Align Your Steps](https://research.nvidia.com/labs/toronto-ai/AlignYourSteps/) | as published |
 | DDPM on flow models | `lib_kitchen/extra/ddpm.py` | this extension; SD / SDXL path is reForge's DDPM | AGPL-3.0 |
 | DEIS 2M/3M/4M, Forward-Value, Euler a Colored, Kohaku LoNyu Yog (+) | `lib_kitchen/extra/deis_multistep.py`, `forward_value.py`, `colored_noise.py`, `kohaku.py` | this extension, after RES4LYF's deis_Nm (method), arXiv 2512.24927, arXiv 2605.30332, and Kohaku LoNyu Yog from Neo / reForge | AGPL-3.0 |
+| Euler Accelerator | `lib_kitchen/extra/euler_accelerator.py` | [AlteregoWT/euler_accelerator](https://github.com/AlteregoWT/euler_accelerator), Copyright (c) 2026 AlteregoWT | MIT |
+| DDRK HC2 / HC3 / HC3+ / Arc, DDRK Arc schedule | `lib_kitchen/extra/ddrk.py` | [HVOSTOVSKY/DDRK-Omega-Sampler](https://github.com/HVOSTOVSKY/DDRK-Omega-Sampler) 1.13.0, Copyright (c) 2026 HVOSTOVSKY | MIT |
 | Compatibility layer, registration, settings | `lib_kitchen/host.py`, `register.py`, `settings.py`, `params.py`, `catalogue.py`, `scripts/`, `tools/` | this extension | AGPL-3.0 |
 
 ## Licenses
@@ -31,6 +33,53 @@ It is built almost entirely from other people's work. This file is the attributi
 **Apache-2.0 code.** Apache-2.0 is compatible with (A)GPL-3.0. `sa_solver_stable.py` keeps its Apache-2.0 attribution.
 
 **RES4LYF.** The files under `lib_kitchen/res4lyf/` are a compact rewrite of RES4LYF's exponential integrators and named tableaux, not a verbatim copy of the ComfyUI node pack. RES4LYF itself is AGPL-3.0. Some distributions of that project also carry an extra notice restricting commercial service use without permission from the copyright holder. Treat the rewrite as a derivative of RES4LYF: keep it AGPL-3.0, and read the [upstream LICENSE](https://github.com/ClownsharkBatwing/RES4LYF) before hosting this code as a paid generation service.
+
+**MIT code from ComfyUI custom nodes.** MIT is compatible with AGPL-3.0. `euler_accelerator.py` and `ddrk.py` are ports of MIT code; their notices:
+
+Euler Accelerator, MIT License
+
+    Copyright (c) 2026 AlteregoWT
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+DDRK Omega Sampler, MIT License
+
+    Copyright (c) 2026 HVOSTOVSKY
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
 
 ## Changes made to the included code
 
